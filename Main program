@@ -1,0 +1,36 @@
+books= {
+    "Title" : [],
+    "Author" : [],
+    "Pages" : [],
+    "Genre" : []
+    
+}
+
+stats= {
+    "All genres" : [],
+    "All authors": []
+    
+}
+
+
+def addBook():
+    books["Title"]= (input("Enter the title of the book: "))
+    author=books["Author"]= (input("Enter the author of the book: "))
+    books["Pages"]= (int(input("Enter the number of pages in the book: ")))
+    genre=books["Genre"]= (input("Enter the genre of the book: "))
+    stats["All genres"]= (genre) 
+    stats["All authors"]= (author)
+
+print("Welcome")
+action=input("""What would you like to do?
+1. Add a new book
+2. Log/update reading progress
+3. View stats 
+""")
+while action== "1":
+    addBook()
+    action=input("""What would you like to do?
+1. Add a new book
+2. Log/update reading progress
+3. View stats 
+""")
