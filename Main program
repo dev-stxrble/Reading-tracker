@@ -37,8 +37,8 @@ def logProgress():
             while currentPage > int(books["Pages"][idx]):
                 print("Invalid page number. Greater than total page number.")
                 currentPage= int(input("What is your current page?"))
-            books["Current Page"][idx].append(currentPage)
-            books["Progress"][idx].append(int(currentPage)/int(books["Pages"][idx]) *100)
+            books["Current Page"][idx]=(currentPage)
+            books["Progress"][idx]=(int(currentPage)/int(books["Pages"][idx]) *100)
             print("Progress logged.")
     else:
         print("There are currently no books to log progress for. Please add a book and try again.")
