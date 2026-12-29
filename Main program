@@ -1,3 +1,5 @@
+from collections import Counter
+
 books= {
     "Title" : [],
     "Author" : [],
@@ -45,9 +47,22 @@ def logProgress():
             
     
 
-
-
-
+def viewStats():
+    if len(books["Title"]) <3:
+        print("You need at least 3 books added to your library to view statistics.")
+        return
+    statView= input("""What stats would you like to see?
+    1. Genres
+    2. Authors
+    """)
+    if statView == "1":
+        top3= Counter(books["Genre"]).most_common(3)
+        mostGenre, mostGenreNum= top3[0]
+        secondGenre,secondGenreNum=top3[1]
+        thirdGenre, thirdGenreNum= top3[2]
+        print(f"Your most read genre is {mostGenre.capitalize()}.")
+        for rank, (genre,counter) in enumerate (top3, start=1):
+            print(f"{rank}. {genre.capitalize()}, having read {counter} {genre} books.")
 
 action= ""
 print("Welcome")
@@ -63,4 +78,6 @@ while action != "4":
         addBook()
     elif action== "2":
         logProgress()
+    elif action== "3":
+        viewStats()
 
