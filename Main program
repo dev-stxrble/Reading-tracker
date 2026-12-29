@@ -2,35 +2,65 @@ books= {
     "Title" : [],
     "Author" : [],
     "Pages" : [],
-    "Genre" : []
-    
-}
-
-stats= {
-    "All genres" : [],
-    "All authors": []
-    
+    "Genre" : [],
+    "Current Page" : [],
+    "Progress" : []
 }
 
 
 def addBook():
-    books["Title"]= (input("Enter the title of the book: "))
-    author=books["Author"]= (input("Enter the author of the book: "))
-    books["Pages"]= (int(input("Enter the number of pages in the book: ")))
-    genre=books["Genre"]= (input("Enter the genre of the book: "))
-    stats["All genres"]= (genre) 
-    stats["All authors"]= (author)
+    books["Title"].append (input("Enter the title of the book: "))
+    books["Author"].append (input("Enter the author of the book: "))
+    books["Pages"].append (int(input("Enter the number of pages in the book: ")))
+    books["Genre"].append (input("Enter the genre of the book: "))
+    books["Current Page"].append(0)
+    books["Progress"].append(0)
+def logProgress():
+    if books.get ("Title"): 
+        book= input("Which book would you like to log progress for?")
+        
+        if book in books["Title"]:
+            idx= books["Title"].index (book)
+            currentPage= int(input("What is your current page?"))
+            while currentPage > int(books["Pages"][idx]):
+                print("Invalid page number. Greater than total page number.")
+                currentPage= int(input("What is your current page?"))
+            books["Current Page"][idx]=(currentPage)
+            books["Progress"][idx]=(int(currentPage)/int(books["Pages"][idx]) *100)
+            print("Progress logged.")
+        elif book not in books["Title"]:
+            while book not in books["Title"]: 
+                print("Book does not exist in your current database.")
+                book= input("Which book would you like to log progress for?")
+            idx= books["Title"].index (book)
+            currentPage= int(input("What is your current page?"))
+            while currentPage > int(books["Pages"][idx]):
+                print("Invalid page number. Greater than total page number.")
+                currentPage= int(input("What is your current page?"))
+            books["Current Page"][idx]=(currentPage)
+            books["Progress"][idx]=(int(currentPage)/int(books["Pages"][idx]) *100)
+            print("Progress logged.")
+    else:
+        print("There are currently no books to log progress for. Please add a book and try again.")
+            
+    
 
+
+
+
+
+action= ""
 print("Welcome")
-action=input("""What would you like to do?
-1. Add a new book
-2. Log/update reading progress
-3. View stats 
-""")
-while action== "1":
-    addBook()
+
+while action != "4":
     action=input("""What would you like to do?
 1. Add a new book
 2. Log/update reading progress
 3. View stats 
+4. Exit
 """)
+    if action== "1":
+        addBook()
+    elif action== "2":
+        logProgress()
+
