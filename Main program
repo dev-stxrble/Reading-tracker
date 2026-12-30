@@ -63,6 +63,18 @@ def viewStats():
         print(f"Your most read genre is {mostGenre.capitalize()}.")
         for rank, (genre,counter) in enumerate (top3, start=1):
             print(f"{rank}. {genre.capitalize()}, having read {counter} {genre} books.")
+    elif statView == "2":
+        top3= Counter(books["Author"]).most_common(3)
+        mostAuthor, mostAuthorNum= top3[0]
+        secondAuthor,secondAuthorNum=top3[1]
+        thirdAuthor, thirdAuthorNum= top3[2]
+        print(f"Your most read author is {mostAuthor.capitalize()}.")
+        for rank, (author,counter) in enumerate (top3, start=1):
+            print(f"{rank}. {author.capitalize()}, having read {counter} books from {author.capitalize()}.")
+        
+        
+        
+        
 
 action= ""
 print("Welcome")
