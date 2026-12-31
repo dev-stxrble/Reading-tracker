@@ -1,6 +1,9 @@
 from collections import Counter
+import json
+import os
 
-books= {
+
+library={"books": {
     "Title" : [],
     "Author" : [],
     "Pages" : [],
@@ -8,7 +11,23 @@ books= {
     "Current Page" : [],
     "Progress" : []
 }
+}
+if os.path.exists("library.json"):
+    with open("library.json", "r") as file:
+        library=json.load(file)
+   
+else:
+    with open("library.json", "w") as file:
+        json.dump(library, file)
 
+
+
+books=library["books"]
+
+def saveLibrary():
+    with open("library.json", "w") as file:
+        print("Saving library:", library)
+        json.dump(library, file, indent=4)
 
 def addBook():
     books["Title"].append (input("Enter the title of the book: "))
@@ -17,10 +36,14 @@ def addBook():
     books["Genre"].append (input("Enter the genre of the book: "))
     books["Current Page"].append(0)
     books["Progress"].append(0)
+    print(library)
+    saveLibrary()
+    with open("library.json", "r") as file:
+        print(file.read())
 def logProgress():
-    if books.get ("Title"): 
+    if books.get ("Title"):
         book= input("Which book would you like to log progress for?")
-        
+       
         if book in books["Title"]:
             idx= books["Title"].index (book)
             currentPage= int(input("What is your current page?"))
@@ -30,8 +53,9 @@ def logProgress():
             books["Current Page"][idx]=(currentPage)
             books["Progress"][idx]=(int(currentPage)/int(books["Pages"][idx]) *100)
             print("Progress logged.")
+            saveLibrary()
         elif book not in books["Title"]:
-            while book not in books["Title"]: 
+            while book not in books["Title"]:
                 print("Book does not exist in your current database.")
                 book= input("Which book would you like to log progress for?")
             idx= books["Title"].index (book)
@@ -42,10 +66,11 @@ def logProgress():
             books["Current Page"][idx]=(currentPage)
             books["Progress"][idx]=(int(currentPage)/int(books["Pages"][idx]) *100)
             print("Progress logged.")
+            saveLibrary()
     else:
         print("There are currently no books to log progress for. Please add a book and try again.")
-            
-    
+           
+   
 
 def viewStats():
     if len(books["Title"]) <3:
@@ -65,16 +90,14 @@ def viewStats():
             print(f"{rank}. {genre.capitalize()}, having read {counter} {genre} books.")
     elif statView == "2":
         top3= Counter(books["Author"]).most_common(3)
-        mostAuthor, mostAuthorNum= top3[0]
-        secondAuthor,secondAuthorNum=top3[1]
-        thirdAuthor, thirdAuthorNum= top3[2]
+        mostAuthor= top3[0]
         print(f"Your most read author is {mostAuthor.capitalize()}.")
         for rank, (author,counter) in enumerate (top3, start=1):
             print(f"{rank}. {author.capitalize()}, having read {counter} books from {author.capitalize()}.")
-        
-        
-        
-        
+       
+       
+       
+       
 
 action= ""
 print("Welcome")
@@ -83,7 +106,7 @@ while action != "4":
     action=input("""What would you like to do?
 1. Add a new book
 2. Log/update reading progress
-3. View stats 
+3. View stats
 4. Exit
 """)
     if action== "1":
@@ -92,4 +115,5 @@ while action != "4":
         logProgress()
     elif action== "3":
         viewStats()
+
 
