@@ -50,36 +50,55 @@ def addBook():
     saveLibrary()
     with open("library.json", "r") as file:
         print(file.read())
+        
+        
+
+def bookLogicCheck(currentPage, idx):
+    if currentPage< int(books["Current Page"][idx]):
+        option=input("""This is a lower page number than your previous log for this book.
+        Was this on purpose? """)
+        if option.lower() != "yes":
+            print("Please enter your page number again.")
+            restart= True
+            return restart
+        else:
+            restart=False
+            return restart
+
+
+
+def bookCheck(book):
+    idx= books["Title"].index (book)
+    while True:
+        try:
+            currentPage= int(input("What is your current page?"))
+            if not 0 <= currentPage <= int(books["Pages"][idx]):
+                print("Invalid page number. Try again.")
+                continue
+        except ValueError:
+            print("Invalid page number. Please enter a number.")
+            continue
+        restart=bookLogicCheck(currentPage,idx)
+        if not restart:
+            break
+    return currentPage, idx
+
+
+
+
 def logProgress():
     if books.get ("Title"): 
         book= input("Which book would you like to log progress for?")
+        while book not in books["Title"]: 
+            print("Book does not exist in your current database.")
+            book= input("Which book would you like to log progress for?")
         
-        if book in books["Title"]:
-            idx= books["Title"].index (book)
-            currentPage= int(input("What is your current page?"))
-            while True:
-                if 0 <= currentPage <= int(books["Pages"][idx]):
-                    break
-                else:
-                    print("Invalid page number. Try again.")
-                    currentPage= int(input("What is your current page?"))
-                
-        elif book not in books["Title"]:
-            while book not in books["Title"]: 
-                print("Book does not exist in your current database.")
-                book= input("Which book would you like to log progress for?")
-            idx= books["Title"].index (book)
-            currentPage= int(input("What is your current page?"))
-            while True:
-                if 0 <= currentPage <= int(books["Pages"][idx]):
-                    break
-                else:
-                    print("Invalid page number. Try again.")
-                    currentPage= int(input("What is your current page?"))
 
     else:
         print("There are currently no books to log progress for. Please add a book and try again.")
-        return    
+        return
+    
+    currentPage, idx = bookCheck(book)
     books["Current Page"][idx]=(currentPage)
     books["Progress"][idx]=(int(currentPage)/int(books["Pages"][idx]) *100)
     print("Progress logged.")
@@ -134,4 +153,3 @@ while action != "4":
     else:
         print("Invalid action")
     
-
