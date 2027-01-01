@@ -1,6 +1,9 @@
 from collections import Counter
+import json
+import os
 
-books= {
+
+library={"books": {
     "Title" : [],
     "Author" : [],
     "Pages" : [],
@@ -8,44 +11,98 @@ books= {
     "Current Page" : [],
     "Progress" : []
 }
+}
+if os.path.exists("library.json"):
+    with open("library.json", "r") as file:
+        library=json.load(file)
+    
+else:
+    with open("library.json", "w") as file:
+        json.dump(library, file ,indent=4)
 
+
+
+books=library["books"]
+
+def saveLibrary():
+    with open("library.json", "w") as file:
+        json.dump(library, file, indent=4)
 
 def addBook():
     books["Title"].append (input("Enter the title of the book: "))
     books["Author"].append (input("Enter the author of the book: "))
-    books["Pages"].append (int(input("Enter the number of pages in the book: ")))
+    
+    while True:
+        try:
+            page=(int(input("Enter the number of pages in the book: ")))
+            if page > 0:
+                break
+            else:
+                print("Invalid. Please enter an appropriate page number.")
+        except ValueError:
+            print("Invalid. Please enter an integer.")
+    books["Pages"].append(page)
+
+                
     books["Genre"].append (input("Enter the genre of the book: "))
     books["Current Page"].append(0)
     books["Progress"].append(0)
+    saveLibrary()
+    with open("library.json", "r") as file:
+        print(file.read())
+        
+        
+
+def bookLogicCheck(currentPage, idx):
+    if currentPage< int(books["Current Page"][idx]):
+        option=input("""This is a lower page number than your previous log for this book.
+        Was this on purpose? """)
+        if option.lower() != "yes":
+            print("Please enter your page number again.")
+            restart= True
+            return restart
+        else:
+            restart=False
+            return restart
+
+
+
+def bookCheck(book):
+    idx= books["Title"].index (book)
+    while True:
+        try:
+            currentPage= int(input("What is your current page?"))
+            if not 0 <= currentPage <= int(books["Pages"][idx]):
+                print("Invalid page number. Try again.")
+                continue
+        except ValueError:
+            print("Invalid page number. Please enter a number.")
+            continue
+        restart=bookLogicCheck(currentPage,idx)
+        if not restart:
+            break
+    return currentPage, idx
+
+
+
+
 def logProgress():
     if books.get ("Title"): 
         book= input("Which book would you like to log progress for?")
+        while book not in books["Title"]: 
+            print("Book does not exist in your current database.")
+            book= input("Which book would you like to log progress for?")
         
-        if book in books["Title"]:
-            idx= books["Title"].index (book)
-            currentPage= int(input("What is your current page?"))
-            while currentPage > int(books["Pages"][idx]):
-                print("Invalid page number. Greater than total page number.")
-                currentPage= int(input("What is your current page?"))
-            books["Current Page"][idx]=(currentPage)
-            books["Progress"][idx]=(int(currentPage)/int(books["Pages"][idx]) *100)
-            print("Progress logged.")
-        elif book not in books["Title"]:
-            while book not in books["Title"]: 
-                print("Book does not exist in your current database.")
-                book= input("Which book would you like to log progress for?")
-            idx= books["Title"].index (book)
-            currentPage= int(input("What is your current page?"))
-            while currentPage > int(books["Pages"][idx]):
-                print("Invalid page number. Greater than total page number.")
-                currentPage= int(input("What is your current page?"))
-            books["Current Page"][idx]=(currentPage)
-            books["Progress"][idx]=(int(currentPage)/int(books["Pages"][idx]) *100)
-            print("Progress logged.")
+
     else:
         print("There are currently no books to log progress for. Please add a book and try again.")
-            
+        return
     
+    currentPage, idx = bookCheck(book)
+    books["Current Page"][idx]=(currentPage)
+    books["Progress"][idx]=(int(currentPage)/int(books["Pages"][idx]) *100)
+    print("Progress logged.")
+    saveLibrary()
 
 def viewStats():
     if len(books["Title"]) <3:
@@ -63,6 +120,16 @@ def viewStats():
         print(f"Your most read genre is {mostGenre.capitalize()}.")
         for rank, (genre,counter) in enumerate (top3, start=1):
             print(f"{rank}. {genre.capitalize()}, having read {counter} {genre} books.")
+    elif statView == "2":
+        top3= Counter(books["Author"]).most_common(3)
+        mostAuthor= top3[0]
+        print(f"Your most read author is {mostAuthor.capitalize()}.")
+        for rank, (author,counter) in enumerate (top3, start=1):
+            print(f"{rank}. {author.capitalize()}, having read {counter} books from {author.capitalize()}.")
+        
+        
+        
+        
 
 action= ""
 print("Welcome")
@@ -80,4 +147,9 @@ while action != "4":
         logProgress()
     elif action== "3":
         viewStats()
-
+    elif action== "4":
+        print("Exiting.")
+        break
+    else:
+        print("Invalid action")
+    
