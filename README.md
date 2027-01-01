@@ -11,3 +11,5 @@ A simple CLI reading tracker.
 
 # Modules
 - Counter
+- Json
+- Os
